@@ -1,12 +1,13 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help tree validate
+.PHONY: help tree validate validate-phase2
 
 help:
 	@echo "Forge IDP - Available commands"
 	@echo ""
 	@echo "  make tree       Show repository structure"
 	@echo "  make validate   Validate repository files"
+	@echo "  make validate-phase2  Validate the Phase 2 infrastructure files"
 
 tree:
 	tree -a -I '.git|.terraform|node_modules|.venv'
@@ -26,3 +27,6 @@ validate:
 	@test -f specs/contracts/application.schema.json
 	@python -m json.tool specs/contracts/application.schema.json > /dev/null
 	@echo "Repository Phase 1 validation OK"
+
+validate-phase2:
+	@python scripts/validate_phase2.py

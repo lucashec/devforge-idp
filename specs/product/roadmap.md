@@ -30,6 +30,8 @@
 
 ## Phase 2 — Infrastructure Foundation
 
+**Status:** In Progress
+
 ### Deliverables
 
 - Docker environment.

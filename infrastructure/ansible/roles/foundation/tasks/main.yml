@@ -1,0 +1,19 @@
+---
+- name: Create infrastructure directories
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0750"
+  loop:
+    - "{{ forge_install_dir }}/infrastructure"
+    - "{{ forge_install_dir }}/infrastructure/terraform"
+    - "{{ forge_install_dir }}/infrastructure/ansible"
+
+- name: Validate platform domain
+  ansible.builtin.assert:
+    that:
+      - forge_platform_domain | length > 0
+      - forge_platform_domain != "example.com"
+    fail_msg: "Set forge_platform_domain to the registered platform domain."
+

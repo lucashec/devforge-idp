@@ -1,0 +1,31 @@
+---
+- name: Reject unsupported operating systems
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.os_family in ["Debian", "RedHat"]
+    fail_msg: "Forge Phase 2 requires Debian or RedHat host families."
+
+- name: Install Docker on Debian
+  when: ansible_facts.os_family == "Debian"
+  block:
+    - name: Install Docker prerequisites
+      ansible.builtin.package:
+        name:
+          - ca-certificates
+          - curl
+          - gnupg
+        state: present
+
+    - name: Install Docker engine
+      ansible.builtin.package:
+        name:
+          - docker.io
+          - docker-compose-v2
+        state: present
+
+- name: Enable Docker
+  ansible.builtin.service:
+    name: docker
+    enabled: true
+    state: started
+

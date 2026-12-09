@@ -55,5 +55,8 @@ jobs:
       - name: Validate application schema JSON
         run: python -m json.tool specs/contracts/application.schema.json > /dev/null
 
+      - name: Validate Phase 2 infrastructure
+        run: python scripts/validate_phase2.py
+
       - name: Complete validation
         run: echo "Repository validation passed."

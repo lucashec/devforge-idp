@@ -1,0 +1,9 @@
+all:
+  hosts:
+    forge-local:
+      ansible_connection: local
+      ansible_python_interpreter: auto_silent
+  vars:
+    forge_platform_domain: "example.com"
+    forge_install_dir: "{{ playbook_dir }}/../.."
+

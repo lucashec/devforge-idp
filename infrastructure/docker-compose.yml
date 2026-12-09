@@ -1,0 +1,39 @@
+name: forge-idp
+
+services:
+  technitium:
+    image: technitium/dns-server:14.3.0
+    container_name: forge-technitium
+    restart: unless-stopped
+    environment:
+      DNS_SERVER_DOMAIN: forge-dns
+      DNS_SERVER_ADMIN_PASSWORD: ${TECHNITIUM_ADMIN_PASSWORD:?Set TECHNITIUM_ADMIN_PASSWORD}
+    ports:
+      - "${TECHNITIUM_DNS_PORT:-53}:53/udp"
+      - "${TECHNITIUM_DNS_PORT:-53}:53/tcp"
+      - "${TECHNITIUM_HTTP_PORT:-5380}:5380/tcp"
+    volumes:
+      - technitium-data:/etc/dns
+    networks:
+      - forge-admin
+
+  cloudflared:
+    image: cloudflare/cloudflared:2025.11.1
+    container_name: forge-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN}
+    networks:
+      - forge-admin
+    profiles:
+      - external
+
+volumes:
+  technitium-data:
+
+networks:
+  forge-admin:
+    name: forge-admin
+    external: true
+

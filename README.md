@@ -65,8 +65,7 @@ See [Project Constitution](specs/constitution.md).
 ## Project Status
 
 Phase 1 — Specification and Architecture is complete.
-
-Infrastructure provisioning and platform component implementation will be introduced in subsequent milestones.
+Phase 2 — Infrastructure Foundation implementation is in progress.
 
 ## License
 
