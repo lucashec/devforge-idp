@@ -16,4 +16,13 @@ validate:
 	@test -f README.md
 	@test -f specs/constitution.md
 	@test -f specs/product/vision.md
-	@echo "Repository foundation OK"
+	@test -f specs/product/requirements.md
+	@test -f specs/product/user-journeys.md
+	@test -f specs/product/roadmap.md
+	@test -f specs/architecture/overview.md
+	@test -f specs/architecture/network-topology.md
+	@test -f specs/architecture/security-model.md
+	@test -f specs/architecture/deployment-model.md
+	@test -f specs/contracts/application.schema.json
+	@python -m json.tool specs/contracts/application.schema.json > /dev/null
+	@echo "Repository Phase 1 validation OK"

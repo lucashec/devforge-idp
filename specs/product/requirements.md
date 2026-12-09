@@ -176,6 +176,30 @@ Every requirement must be linked to:
 - Its automated validation.
 - Its acceptance evidence.
 
+| Requirement | Detailed specification | Implementation tasks | Automated validation | Acceptance evidence |
+|---|---|---|---|---|
+| FR-001 | [Architecture Overview](../architecture/overview.md), [Deployment Model](../architecture/deployment-model.md) | [Roadmap Phase 2](roadmap.md#phase-2--infrastructure-foundation) | Repository Phase 1 file and contract validation | Specification review and successful repository validation |
+| FR-002 | [Deployment Model](../architecture/deployment-model.md) | [Roadmap Phase 2](roadmap.md#phase-2--infrastructure-foundation) | Repository Phase 1 file and contract validation | Specification review and reusable automation ownership documented |
+| FR-003 | [Architecture Overview](../architecture/overview.md), [ADR-001](../architecture/architecture-decision-records/ADR-001-container-orchestration.md) | [Roadmap Phases 2-3](roadmap.md#phase-3--kubernetes-platform) | Repository Phase 1 file and contract validation | Docker/K3d decision and deployment model accepted |
+| FR-004 | [Network Topology](../architecture/network-topology.md), [DNS Architecture](../domains/dns-networking/dns-architecture.md), [Domain Management](../domains/dns-networking/domain-management.md) | [Roadmap Phase 2](roadmap.md#phase-2--infrastructure-foundation) | Repository Phase 1 file and contract validation | DNS strategy and domain model reviewed |
+| FR-005 | [Network Topology](../architecture/network-topology.md) | [Roadmap Phase 3](roadmap.md#phase-3--kubernetes-platform) | Repository Phase 1 file and contract validation | Ingress architecture and traffic flow accepted |
+| FR-006 | [Network Topology](../architecture/network-topology.md), [Deployment Model](../architecture/deployment-model.md) | [Roadmap Phase 2](roadmap.md#phase-2--infrastructure-foundation) | Repository Phase 1 file and contract validation | Controlled external access model reviewed |
+| FR-007 | [Deployment Model](../architecture/deployment-model.md), [Architecture Overview](../architecture/overview.md) | [Roadmap Phase 4](roadmap.md#phase-4--cicd-and-gitops) | Repository validation workflow | Delivery plane responsibilities and CI acceptance criteria reviewed |
+| FR-008 | [Architecture Overview](../architecture/overview.md), [Deployment Model](../architecture/deployment-model.md), [Pull Request Policy](../domains/gitops/pull-request-policy.md) | [Roadmap Phase 4](roadmap.md#phase-4--cicd-and-gitops) | Repository validation workflow | Resource ownership and GitOps policy accepted |
+| FR-009 | [Application Contract](../contracts/application.schema.json), [Architecture Overview](../architecture/overview.md), [Deployment Model](../architecture/deployment-model.md) | [Roadmap Phase 5](roadmap.md#phase-5--automated-application-onboarding) | JSON Schema parsing and required contract fields validation | Contract design exists and is machine-readable |
+| FR-010 | [Architecture Overview](../architecture/overview.md), [Security Model](../architecture/security-model.md) | [Roadmap Phase 6](roadmap.md#phase-6--observability) | Repository Phase 1 file and contract validation | Observability plane and requirements reviewed |
+| FR-011 | [Security Model](../architecture/security-model.md), [Deployment Model](../architecture/deployment-model.md) | [Roadmap Phase 7](roadmap.md#phase-7--security-and-governance) | Repository validation workflow | Security principles and delivery controls reviewed |
+| NFR-001 | [Deployment Model](../architecture/deployment-model.md) | [Roadmap Phases 2-8](roadmap.md) | Repository validation workflow | Automation and rollback models documented |
+| NFR-002 | [Architecture Overview](../architecture/overview.md) | [Roadmap Phases 2-8](roadmap.md) | Repository structure validation | Logical planes and ownership boundaries documented |
+| NFR-003 | [Project Constitution](../constitution.md), [Architecture Overview](../architecture/overview.md) | [Roadmap Phases 2-8](roadmap.md) | Markdown and JSON repository validation | Reusable and documented specification structure present |
+| NFR-004 | [Security Model](../architecture/security-model.md), [Network Topology](../architecture/network-topology.md) | [Roadmap Phase 7](roadmap.md#phase-7--security-and-governance) | Repository validation workflow | Least-privilege and secret-handling rules documented |
+| NFR-005 | [Architecture Overview](../architecture/overview.md) | [Roadmap Phase 6](roadmap.md#phase-6--observability) | Repository Phase 1 file validation | Observability requirements and architecture reviewed |
+| NFR-006 | [Application Contract](../contracts/application.schema.json) | [Roadmap Phase 5](roadmap.md#phase-5--automated-application-onboarding) | JSON Schema parsing and required contract fields validation | Contract is language-neutral and declarative |
+| NFR-007 | [Deployment Model](../architecture/deployment-model.md), [Pull Request Policy](../domains/gitops/pull-request-policy.md) | [Roadmap Phases 2-5](roadmap.md) | Repository validation workflow | Idempotent ownership and reconciliation model documented |
+| NFR-008 | [Deployment Model](../architecture/deployment-model.md) | [Roadmap Phase 8](roadmap.md#phase-8--end-to-end-validation) | Repository Phase 1 file validation | Recovery responsibilities and rollback model reviewed |
+| NFR-009 | [Developer User Journeys](user-journeys.md), [Application Contract](../contracts/application.schema.json) | [Roadmap Phase 5](roadmap.md#phase-5--automated-application-onboarding) | JSON Schema parsing and required contract fields validation | Onboarding journey and minimal contract defined |
+| NFR-010 | [Architecture Overview](../architecture/overview.md), [ADR-001](../architecture/architecture-decision-records/ADR-001-container-orchestration.md) | [Roadmap Phases 2-8](roadmap.md) | Repository validation workflow | Open-source local-platform decisions accepted |
+
 ## 5. Scope
 
 The first implementation targets a local Home Lab running on Docker and K3d.

@@ -64,7 +64,7 @@ See [Project Constitution](specs/constitution.md).
 
 ## Project Status
 
-The project is currently in its repository foundation phase.
+Phase 1 — Specification and Architecture is complete.
 
 Infrastructure provisioning and platform component implementation will be introduced in subsequent milestones.
 

@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate Repository Foundation
+    name: Validate Repository
     runs-on: ubuntu-latest
 
     steps:
@@ -29,6 +29,17 @@ jobs:
             "README.md"
             "specs/constitution.md"
             "specs/product/vision.md"
+            "specs/product/requirements.md"
+            "specs/product/user-journeys.md"
+            "specs/product/roadmap.md"
+            "specs/architecture/overview.md"
+            "specs/architecture/network-topology.md"
+            "specs/architecture/security-model.md"
+            "specs/architecture/deployment-model.md"
+            "specs/templates/adr-template.md"
+            "specs/architecture/architecture-decision-records/ADR-001-container-orchestration.md"
+            "specs/architecture/architecture-decision-records/ADR-002-real-domain-arch.md"
+            "specs/contracts/application.schema.json"
             ".editorconfig"
             ".gitignore"
             "Makefile"
@@ -41,4 +52,8 @@ jobs:
             fi
           done
 
-          echo "Repository validation passed."
+      - name: Validate application schema JSON
+        run: python -m json.tool specs/contracts/application.schema.json > /dev/null
+
+      - name: Complete validation
+        run: echo "Repository validation passed."
