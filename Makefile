@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help tree validate validate-phase2
+.PHONY: help tree validate validate-phase2 validate-phase3
 
 help:
 	@echo "Forge IDP - Available commands"
@@ -8,6 +8,7 @@ help:
 	@echo "  make tree       Show repository structure"
 	@echo "  make validate   Validate repository files"
 	@echo "  make validate-phase2  Validate the Phase 2 infrastructure files"
+	@echo "  make validate-phase3  Validate the Phase 3 Kubernetes files"
 
 tree:
 	tree -a -I '.git|.terraform|node_modules|.venv'
@@ -30,3 +31,6 @@ validate:
 
 validate-phase2:
 	@python scripts/validate_phase2.py
+
+validate-phase3:
+	@python scripts/validate_phase3.py

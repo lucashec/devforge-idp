@@ -40,7 +40,7 @@ Build a reproducible and automated platform where developers can deploy applicat
 | Directory | Purpose |
 |---|---|
 | `specs/` | Product and technical specifications |
-| `infrastructure/` | Terraform and Ansible |
+| `infrastructure/` | Terraform, Ansible, and Kubernetes configuration |
 | `platform/` | Platform components |
 | `applications/` | Application templates and examples |
 | `.agents/skills/` | Reusable agent skills |
@@ -66,6 +66,7 @@ See [Project Constitution](specs/constitution.md).
 
 Phase 1 — Specification and Architecture is complete.
 Phase 2 — Infrastructure Foundation implementation is in progress.
+Phase 3 — Kubernetes Platform implementation is in progress.
 
 ## License
 

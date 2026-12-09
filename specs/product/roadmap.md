@@ -44,6 +44,8 @@
 
 ## Phase 3 — Kubernetes Platform
 
+**Status:** In Progress
+
 ### Deliverables
 
 - K3d cluster.
