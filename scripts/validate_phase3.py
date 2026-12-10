@@ -48,7 +48,10 @@ require("storageClassName: local-path" in storage, "PVC smoke test must use loca
 
 helm_values = (ROOT / "infrastructure/kubernetes/traefik/values.yaml").read_text(encoding="utf-8")
 require("kubernetesIngress:" in helm_values, "Traefik Kubernetes ingress provider is not enabled")
-require("type: LoadBalancer" in helm_values, "Traefik must be exposed through a LoadBalancer service")
+require(
+    re.search(r"^service:\s*\n\s+spec:\s*\n\s+type:\s+LoadBalancer\s*$", helm_values, re.MULTILINE),
+    "Traefik Service type must be configured at service.spec.type",
+)
 
 for script_path in ("scripts/bootstrap_k3d.sh", "scripts/bootstrap_k3d.ps1"):
     script = (ROOT / script_path).read_text(encoding="utf-8")
