@@ -69,6 +69,8 @@
 
 ## Phase 5 — Automated Application Onboarding
 
+**Status:** In Progress
+
 ### Deliverables
 
 - `app.yaml` contract.

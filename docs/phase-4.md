@@ -29,8 +29,10 @@ to Phase 5.
 
 Prerequisites: complete Phase 3 and ensure the current context is `k3d-forge`.
 The bootstrap refuses any other context. It installs Argo CD with the pinned
-Helm chart version `10.20.9`, then applies the restricted `forge-apps`
-AppProject.
+helm chart version `10.20.9`, installs the `forge-root` bootstrap AppProject,
+then applies the GitOps root Application. That root Application can only
+reconcile AppProjects and child Applications in `argocd`; it reconciles the
+restricted `forge-apps` project and application registry.
 
 ### macOS and Linux
 
@@ -80,9 +82,10 @@ Change the initial password after the first login. Do not commit credentials.
 
 The initial repository layout is documented in
 [infrastructure/gitops/README.md](../infrastructure/gitops/README.md).
-The `forge-apps` AppProject allows the platform Git repository and only
-approved namespaced workload resources in `forge-apps`; it does not permit
-cluster-scoped resources or Secrets.
+The `forge-apps` AppProject allows the platform Git repository and generated
+`forge-app-*` namespaces. Namespace is the only permitted cluster-scoped
+resource; approved workload resources are limited by the project policy.
+Kubernetes Secrets remain out of GitOps.
 
 Run static repository validation:
 

@@ -9,8 +9,10 @@ spec:
     - https://github.com/lucashec/devforge-idp.git
   destinations:
     - server: https://kubernetes.default.svc
-      namespace: forge-apps
-  clusterResourceWhitelist: []
+      namespace: forge-app-*
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
   namespaceResourceWhitelist:
     - group: ""
       kind: ConfigMap

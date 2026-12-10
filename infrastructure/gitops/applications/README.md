@@ -1,5 +1,6 @@
-# Registered Applications
+# Application Registry
 
-Phase 5 onboarding automation will add reviewed application manifests here.
-Until then, do not add manually managed application workloads to this directory.
+The onboarding generator writes each reviewed Argo CD `Application` manifest
+to `../registry/applications/`. Workload manifests live under
+`../workloads/<application-name>/`.
 

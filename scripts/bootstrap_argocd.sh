@@ -27,7 +27,12 @@ helm upgrade --install argocd argo/argo-cd \
   --wait \
   --timeout 10m
 
-kubectl apply -f "$ROOT_DIR/infrastructure/gitops/projects/forge-apps.yaml"
+kubectl apply -f "$ROOT_DIR/infrastructure/gitops/bootstrap/forge-root-project.yaml"
+kubectl apply -f "$ROOT_DIR/infrastructure/gitops/root-application.yaml"
+kubectl wait --for=jsonpath='{.status.sync.status}'=Synced applications.argoproj.io/forge-gitops \
+  --namespace argocd \
+  --timeout=300s
+kubectl get appproject forge-apps --namespace argocd
 kubectl wait --for=condition=Ready pods --all --namespace argocd --timeout=300s
 
-echo "Argo CD installed and forge-apps project configured."
+echo "Argo CD installed and GitOps root application synchronized."

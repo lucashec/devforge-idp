@@ -64,5 +64,14 @@ jobs:
       - name: Validate Phase 4 CI/CD and GitOps
         run: python scripts/validate_phase4.py
 
+      - name: Install onboarding validation dependencies
+        run: python -m pip install -r requirements-onboarding.txt
+
+      - name: Validate Phase 5 onboarding
+        run: python scripts/validate_phase5.py
+
+      - name: Test onboarding generator
+        run: python -m unittest discover -s tests
+
       - name: Complete validation
         run: echo "Repository validation passed."

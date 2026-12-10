@@ -27,10 +27,11 @@
         "name": {
           "type": "string",
           "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
-          "maxLength": 63
+          "maxLength": 53
         },
         "owner": {
           "type": "string",
+          "pattern": "^[A-Za-z0-9]([A-Za-z0-9_.-]*[A-Za-z0-9])?$",
           "minLength": 2,
           "maxLength": 63
         },
@@ -63,6 +64,7 @@
             },
             "branch": {
               "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$",
               "minLength": 1,
               "maxLength": 128
             }
@@ -115,7 +117,7 @@
             },
             "namespace": {
               "type": "string",
-              "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+              "pattern": "^forge-app-[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
               "maxLength": 63
             }
           }
@@ -145,6 +147,7 @@
             },
             "host": {
               "type": "string",
+              "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$",
               "maxLength": 253
             }
           },

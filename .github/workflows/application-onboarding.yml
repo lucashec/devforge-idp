@@ -1,0 +1,190 @@
+name: Application Onboarding
+
+on:
+  workflow_call:
+    inputs:
+      contract_path:
+        description: Path to app.yaml relative to the application repository root.
+        required: false
+        type: string
+        default: app.yaml
+      gitops_repository:
+        description: owner/repository that stores the GitOps source of truth.
+        required: false
+        type: string
+        default: lucashec/devforge-idp
+    secrets:
+      GITOPS_TOKEN:
+        description: Fine-grained token with contents and pull request write access to the GitOps repository.
+        required: false
+    outputs:
+      pull_request_url:
+        description: URL of the generated GitOps pull request, when changes were generated.
+        value: ${{ jobs.gitops.outputs.pull_request_url }}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate application contract
+    runs-on: ubuntu-latest
+    outputs:
+      application_name: ${{ steps.contract.outputs.application_name }}
+      dockerfile: ${{ steps.contract.outputs.dockerfile }}
+      build_context: ${{ steps.contract.outputs.build_context }}
+      namespace: ${{ steps.contract.outputs.namespace }}
+      source_repository: ${{ steps.contract.outputs.source_repository }}
+      source_branch: ${{ steps.contract.outputs.source_branch }}
+      exposure: ${{ steps.contract.outputs.exposure }}
+      host: ${{ steps.contract.outputs.host }}
+      contract_version: ${{ steps.contract.outputs.contract_version }}
+    steps:
+      - name: Checkout application repository
+        uses: actions/checkout@v4
+        with:
+          path: application
+
+      - name: Checkout Forge IDP contract tools
+        uses: actions/checkout@v4
+        with:
+          repository: lucashec/devforge-idp
+          ref: main
+          path: forge-platform
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install contract validation dependencies
+        run: python -m pip install -r forge-platform/requirements-onboarding.txt
+
+      - name: Validate application contract
+        id: contract
+        env:
+          CONTRACT_PATH: ${{ inputs.contract_path }}
+          SOURCE_REPOSITORY: https://github.com/${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$CONTRACT_PATH" = /* || "$CONTRACT_PATH" == *".."* || "$CONTRACT_PATH" == *$'\n'* ]]; then
+            echo "::error::contract_path must be a repository-relative path without '..'."
+            exit 1
+          fi
+          python forge-platform/scripts/onboard_application.py validate \
+            --contract "application/$CONTRACT_PATH" \
+            --schema forge-platform/specs/contracts/application.schema.json \
+            --expected-repository "$SOURCE_REPOSITORY" \
+            --github-output "$GITHUB_OUTPUT"
+
+  build:
+    name: Build and publish application image
+    needs: validate
+    permissions:
+      contents: read
+      packages: write
+    uses: lucashec/devforge-idp/.github/workflows/application-ci.yml@main
+    with:
+      application_name: ${{ needs.validate.outputs.application_name }}
+      dockerfile: ${{ needs.validate.outputs.dockerfile }}
+      build_context: ${{ needs.validate.outputs.build_context }}
+
+  gitops:
+    name: Generate reviewed GitOps change
+    needs:
+      - validate
+      - build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GITOPS_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+    outputs:
+      pull_request_url: ${{ steps.pull-request.outputs.pull-request-url }}
+    steps:
+      - name: Require GitOps repository token
+        shell: bash
+        run: |
+          if [[ -z "$GITOPS_TOKEN" ]]; then
+            echo "::error::Configure the GITOPS_TOKEN secret with contents:write and pull_requests:write access to the GitOps repository."
+            exit 1
+          fi
+
+      - name: Checkout application repository
+        uses: actions/checkout@v4
+        with:
+          path: application
+
+      - name: Checkout GitOps repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.gitops_repository }}
+          ref: main
+          token: ${{ secrets.GITOPS_TOKEN }}
+          path: gitops
+
+      - name: Checkout Forge IDP contract tools
+        uses: actions/checkout@v4
+        with:
+          repository: lucashec/devforge-idp
+          ref: main
+          path: forge-platform
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install generator dependencies
+        run: python -m pip install -r forge-platform/requirements-onboarding.txt
+
+      - name: Generate manifests and DNS desired state
+        env:
+          CONTRACT_PATH: ${{ inputs.contract_path }}
+          SOURCE_REPOSITORY: https://github.com/${{ github.repository }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          IMAGE: ${{ needs.build.outputs.image }}
+          IMAGE_DIGEST: ${{ needs.build.outputs.digest }}
+          WORKFLOW_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GITOPS_REPOSITORY: ${{ inputs.gitops_repository }}
+        run: |
+          python forge-platform/scripts/onboard_application.py generate \
+            --contract "application/$CONTRACT_PATH" \
+            --schema forge-platform/specs/contracts/application.schema.json \
+            --gitops-root gitops \
+            --source-repository "$SOURCE_REPOSITORY" \
+            --source-commit "$SOURCE_COMMIT" \
+            --image "$IMAGE" \
+            --digest "$IMAGE_DIGEST" \
+            --workflow-url "$WORKFLOW_URL" \
+            --gitops-repository "https://github.com/${GITOPS_REPOSITORY}.git"
+
+      - name: Create or update GitOps pull request
+        id: pull-request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITOPS_TOKEN }}
+          path: gitops
+          branch: onboarding/${{ needs.validate.outputs.application_name }}
+          base: main
+          delete-branch: false
+          title: Onboard ${{ needs.validate.outputs.application_name }}
+          commit-message: "feat(gitops): onboard ${{ needs.validate.outputs.application_name }}"
+          body: |
+            ## Application onboarding
+
+            - Application: `${{ needs.validate.outputs.application_name }}`
+            - Source repository: ${{ needs.validate.outputs.source_repository }}
+            - Source commit: `${{ github.sha }}`
+            - Published image: `${{ needs.build.outputs.image }}@${{ needs.build.outputs.digest }}`
+            - Requested environment: `local`
+            - Generated resources: Namespace, Deployment, Service, optional Ingress, Argo CD Application
+            - Exposure classification: `${{ needs.validate.outputs.exposure }}`
+            - Hostname: `${{ needs.validate.outputs.host }}`
+            - Contract version: `${{ needs.validate.outputs.contract_version }}`
+            - Workflow: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            DNS desired state is included for review. Provider changes must only be applied after merge.
+

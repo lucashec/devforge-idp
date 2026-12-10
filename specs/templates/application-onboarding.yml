@@ -1,0 +1,21 @@
+name: Application Onboarding
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  onboard:
+    uses: lucashec/devforge-idp/.github/workflows/application-onboarding.yml@main
+    with:
+      contract_path: app.yaml
+      gitops_repository: lucashec/devforge-idp
+    secrets:
+      GITOPS_TOKEN: ${{ secrets.FORGE_GITOPS_TOKEN }}
+

@@ -12,8 +12,9 @@ and deployment project boundary.
 - GHCR stores versioned application images.
 - Helm installs Argo CD; Argo CD owns ongoing reconciliation of Git-managed
   Kubernetes application resources.
-- The `forge-apps` Argo CD project limits application deployments to the
-  `forge-apps` namespace and the platform Git repository.
+- The `forge-apps` Argo CD project limits application deployments to generated
+  `forge-app-*` namespaces and the platform Git repository. It permits only
+  Namespace as a cluster-scoped resource.
 - Phase 4 does not automate app registration or update GitOps state; that is
   Phase 5.
 

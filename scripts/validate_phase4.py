@@ -10,8 +10,10 @@ REQUIRED_FILES = (
     ".github/workflows/application-ci.yml",
     "specs/templates/application-ci.yml",
     "infrastructure/gitops/README.md",
-    "infrastructure/gitops/projects/forge-apps.yaml",
-    "infrastructure/gitops/applications/README.md",
+    "infrastructure/gitops/registry/projects/forge-apps.yaml",
+    "infrastructure/gitops/registry/applications/README.md",
+    "infrastructure/gitops/bootstrap/forge-root-project.yaml",
+    "infrastructure/gitops/root-application.yaml",
     "infrastructure/gitops/environments/local/README.md",
     "scripts/bootstrap_argocd.sh",
     "scripts/bootstrap_argocd.ps1",
@@ -39,17 +41,26 @@ require(
     "reusable workflow image output is missing",
 )
 
-project = (ROOT / "infrastructure/gitops/projects/forge-apps.yaml").read_text(encoding="utf-8")
+project = (ROOT / "infrastructure/gitops/registry/projects/forge-apps.yaml").read_text(encoding="utf-8")
 require("https://github.com/lucashec/devforge-idp.git" in project, "AppProject source repository is incorrect")
-require("namespace: forge-apps" in project, "AppProject destination must be forge-apps")
-require("clusterResourceWhitelist: []" in project, "AppProject must deny cluster-scoped resources")
+require("namespace: forge-app-*" in project, "AppProject destination must restrict generated app namespaces")
+require("kind: Namespace" in project, "AppProject must allow generated app namespaces")
 require("kind: Secret" not in project, "AppProject must not allow Secrets")
+
+root_project = (
+    ROOT / "infrastructure/gitops/bootstrap/forge-root-project.yaml"
+).read_text(encoding="utf-8")
+require("name: forge-root" in root_project, "bootstrap AppProject is missing")
+require("clusterResourceWhitelist: []" in root_project, "root AppProject must deny cluster resources")
+require("kind: Application" in root_project and "kind: AppProject" in root_project,
+        "root AppProject must only allow registry resource kinds")
 
 for script_path in ("scripts/bootstrap_argocd.sh", "scripts/bootstrap_argocd.ps1"):
     script = (ROOT / script_path).read_text(encoding="utf-8")
     require("10.20.9" in script, f"{script_path} must pin the Argo CD Helm chart")
     require("k3d-forge" in script, f"{script_path} must guard the destination context")
-    require("forge-apps.yaml" in script, f"{script_path} must apply the AppProject")
+    require("root-application.yaml" in script, f"{script_path} must apply the GitOps root Application")
+    require("forge-root-project.yaml" in script, f"{script_path} must apply the restricted root project")
 
 template = (ROOT / "specs/templates/application-ci.yml").read_text(encoding="utf-8")
 require("packages: write" in template, "caller template must permit GHCR publishing")

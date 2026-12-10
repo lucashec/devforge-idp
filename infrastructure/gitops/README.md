@@ -1,19 +1,22 @@
 # Forge GitOps Repository
 
 This directory is the platform GitOps source of truth consumed by Argo CD.
-The repository is deliberately structured before app onboarding automation is
-introduced in Phase 5.
+Application onboarding automation adds reviewed Application and workload
+resources to the established structure.
 
 ## Layout
 
-- `projects/` — Argo CD AppProjects and their source/destination policies.
-- `applications/` — declarative application resources registered in Phase 5.
+- `registry/projects/` — Argo CD AppProjects and their source/destination policies.
+- `registry/applications/` — Argo CD Application resources registered by onboarding.
+- `workloads/` — generated namespace-scoped Kubernetes resources per application.
+- `dns/` — DNS hostname and exposure desired-state records for provider automation.
 - `environments/` — environment-specific configuration overlays.
 
 Argo CD itself is installed by the Phase 4 Helm bootstrap. AppProject
-`forge-apps` restricts application sources to this repository, destination to
-the in-cluster `forge-apps` namespace, and allowed resource kinds to the
-application workload types.
+`forge-apps` restricts application sources to this repository and destinations
+to generated `forge-app-*` namespaces. The root Application watches
+`registry/`; generated Application resources reconcile only their
+name-specific workload path.
 
 Do not commit Kubernetes Secrets or credentials. Application state should be
 proposed through reviewed Git changes and reconciled by Argo CD after merge.

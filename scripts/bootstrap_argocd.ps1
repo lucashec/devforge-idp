@@ -43,8 +43,19 @@ Invoke-Native "helm" @(
 
 Invoke-Native "kubectl" @(
     "apply", "-f",
-    (Join-Path $repoRoot "infrastructure\gitops\projects\forge-apps.yaml")
+    (Join-Path $repoRoot "infrastructure\gitops\bootstrap\forge-root-project.yaml")
 )
+Invoke-Native "kubectl" @(
+    "apply", "-f",
+    (Join-Path $repoRoot "infrastructure\gitops\root-application.yaml")
+)
+Invoke-Native "kubectl" @(
+    "wait", "--for=jsonpath={.status.sync.status}=Synced",
+    "applications.argoproj.io/forge-gitops",
+    "--namespace", "argocd",
+    "--timeout=300s"
+)
+Invoke-Native "kubectl" @("get", "appproject", "forge-apps", "--namespace", "argocd")
 Invoke-Native "kubectl" @("wait", "--for=condition=Ready", "pods", "--all", "--namespace", "argocd", "--timeout=300s")
 
-Write-Output "Argo CD installed and forge-apps project configured."
+Write-Output "Argo CD installed and GitOps root application synchronized."
