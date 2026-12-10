@@ -18,6 +18,7 @@ required_files = (
     "specs/phases/phase-6-observability.md",
     "docs/phase-6.md",
     "infrastructure/gitops/registry/projects/forge-observability.yaml",
+    "infrastructure/gitops/registry/projects/forge-observability-config.yaml",
     "infrastructure/gitops/observability/config/platform-overview-dashboard.yaml",
     "infrastructure/gitops/observability/config/collector-alerts.yaml",
 )
@@ -34,11 +35,6 @@ require(
         {"server": "https://kubernetes.default.svc", "namespace": "observability"}
     ],
     "observability project must be limited to its namespace",
-)
-require(
-    "https://github.com/lucashec/devforge-idp.git"
-    in project["spec"]["sourceRepos"],
-    "project must allow the GitOps repository",
 )
 cluster_resources = {
     (resource["group"], resource["kind"])
@@ -100,8 +96,8 @@ for filename, expected in expected_apps.items():
     helm_values = yaml.safe_load(source["helm"]["values"])
     if filename == "forge-observability-prometheus.yaml":
         require(
-            helm_values["grafana"]["admin"]["existingSecret"] == "grafana-admin",
-            "Grafana credentials must come from an external Secret",
+            helm_values["grafana"]["admin"]["existingSecret"] == "forge-grafana-admin",
+            "Grafana credentials must come from the Sealed Secrets-managed Secret",
         )
         require(
             helm_values["grafana"]["ingress"]["enabled"] is False,
@@ -167,14 +163,41 @@ for filename, expected in expected_apps.items():
 config_application = yaml.safe_load(
     (APPLICATIONS / "forge-observability-config.yaml").read_text(encoding="utf-8")
 )
+config_project = yaml.safe_load(
+    (REGISTRY / "projects/forge-observability-config.yaml").read_text(encoding="utf-8")
+)
+require(
+    config_application["spec"]["project"] == "forge-observability-config",
+    "config Application must use the restricted observability config project",
+)
 require(
     config_application["spec"]["source"]["path"]
     == "infrastructure/gitops/observability/config",
     "config Application must point to the observability configuration",
 )
 require(
-    config_application["spec"]["source"]["repoURL"] in project["spec"]["sourceRepos"],
-    "config Application source repository is not allowed by its AppProject",
+    config_application["spec"]["source"]["repoURL"]
+    in config_project["spec"]["sourceRepos"],
+    "config Application source repository is not allowed by its project",
+)
+require(
+    config_project["spec"]["namespaceResourceWhitelist"]
+    == [
+        {"group": "", "kind": "ConfigMap"},
+        {"group": "bitnami.com", "kind": "SealedSecret"},
+        {"group": "monitoring.coreos.com", "kind": "PrometheusRule"},
+    ],
+    "observability config project must allow only dashboards, alerts, and SealedSecrets",
+)
+require(
+    all(
+        not (
+            resource.get("group") == ""
+            and resource.get("kind") == "Secret"
+        )
+        for resource in config_project["spec"]["namespaceResourceWhitelist"]
+    ),
+    "observability config project must not permit plaintext Secrets",
 )
 require(
     config_application["spec"]["syncPolicy"]["retry"]["limit"] > 0,

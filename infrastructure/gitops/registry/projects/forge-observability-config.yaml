@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: forge-observability-config
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Restricted project for observability dashboards, alerts, and SealedSecrets.
+  sourceRepos:
+    - https://github.com/lucashec/devforge-idp.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: observability
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ConfigMap
+    - group: bitnami.com
+      kind: SealedSecret
+    - group: monitoring.coreos.com
+      kind: PrometheusRule

@@ -73,9 +73,11 @@ Actions secret `FORGE_GITOPS_TOKEN`. The reusable workflow passes it as
 installation token when that integration is established.
 
 Allow the GitHub Actions workflow to publish packages for the application
-repository in GHCR. Private GHCR images also need a Kubernetes pull secret in
-the app namespace; this secret must be created outside GitOps until Phase 7
-secret management is available.
+repository in GHCR. Private GHCR images need a pull secret in the app
+namespace. Use Phase 7 Sealed Secrets to create an encrypted `SealedSecret`,
+and set `spec.deployment.imagePullSecretName` in `app.yaml`. The onboarding
+workflow attaches that secret name to the Deployment but never generates or
+stores registry credentials.
 
 ## Workflow result
 

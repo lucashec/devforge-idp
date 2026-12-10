@@ -60,21 +60,75 @@ jobs:
             exit 1
           fi
 
+  scan:
+    name: Scan application image
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout application
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image for scanning
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ inputs.build_context }}
+          file: ${{ inputs.dockerfile }}
+          tags: forge-scan:sha-${{ github.sha }}
+          load: true
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: forge-scan:sha-${{ github.sha }}
+          format: table
+          exit-code: "1"
+          severity: HIGH,CRITICAL
+          vuln-type: os,library
+
+      - name: Generate image SBOM
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: forge-scan:sha-${{ github.sha }}
+          format: cyclonedx
+          output: image.sbom.cdx.json
+
+      - name: Save scanned image
+        if: github.event_name != 'pull_request'
+        run: docker save --output image.tar forge-scan:sha-${{ github.sha }}
+
+      - name: Upload scanned image and SBOM
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanned-image-${{ github.sha }}
+          path: |
+            image.tar
+            image.sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 1
+
   publish:
     name: Build and publish image
-    needs: validate
+    needs: [validate, scan]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+      attestations: write
+      id-token: write
     outputs:
       image: ${{ steps.image.outputs.name }}
-      digest: ${{ steps.build.outputs.digest }}
+      digest: ${{ steps.push.outputs.digest }}
     steps:
-      - name: Checkout application
-        uses: actions/checkout@v4
-
       - name: Set GHCR image name
         id: image
         env:
@@ -85,8 +139,17 @@ jobs:
           owner="${GITHUB_REPOSITORY_OWNER,,}"
           echo "name=ghcr.io/${owner}/${APPLICATION_NAME}" >> "$GITHUB_OUTPUT"
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - name: Download scanned image and SBOM
+        uses: actions/download-artifact@v4
+        with:
+          name: scanned-image-${{ github.sha }}
+
+      - name: Load and tag scanned image
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
+        run: |
+          docker load --input image.tar
+          docker tag "forge-scan:sha-${GITHUB_SHA}" "$IMAGE"
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -95,15 +158,33 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and publish
-        id: build
-        uses: docker/build-push-action@v6
+      - name: Publish scanned image
+        id: push
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          push_output="$(docker push "$IMAGE" 2>&1 | tee /dev/stderr)"
+          digest="$(printf '%s\n' "$push_output" | sed -nE 's/.*digest: (sha256:[a-f0-9]{64}).*/\1/p' | tail -n 1)"
+          if [[ ! "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo "::error::Could not determine the published image digest."
+            exit 1
+          fi
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Attest image provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          context: ${{ inputs.build_context }}
-          file: ${{ inputs.dockerfile }}
-          push: true
-          tags: ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
-          labels: |
-            org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
+          subject-name: ${{ steps.image.outputs.name }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+      - name: Attest image SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ steps.image.outputs.name }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          sbom-path: image.sbom.cdx.json
+          push-to-registry: true
 

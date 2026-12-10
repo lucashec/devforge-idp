@@ -25,8 +25,10 @@ the merged desired state.
 - Its namespace is exactly `forge-app-<application-name>`.
 - The `forge-apps` AppProject only accepts this namespace prefix, the platform
   Git repository, and the resource kinds required by generated workloads.
-- Kubernetes Secrets are not generated or committed. Private GHCR images need
-  an out-of-band pull secret until the secrets-management phase.
+- Plaintext Kubernetes Secrets are not generated or committed. Private GHCR
+  images may reference a separately managed SealedSecret through
+  `deployment.imagePullSecretName`; the contract does not generate registry
+  credentials.
 
 ## DNS
 

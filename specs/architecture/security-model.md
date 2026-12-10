@@ -19,19 +19,25 @@ Administrative services must require authentication and authorization.
 
 ## 3. Secrets Management
 
-Secrets must not be committed to Git.
+Plaintext Secrets must not be committed to Git. GitOps-delivered Kubernetes
+credentials use Sealed Secrets, encrypted for the target cluster and scoped to
+their destination namespace and name.
 
-The platform must support a dedicated secrets management solution.
-
-Cloudflare API tokens, tunnel credentials, registry credentials, and certificate private keys must be protected.
+Cloudflare API tokens, tunnel credentials, registry credentials, and
+certificate private keys must be protected. The Sealed Secrets controller's
+private key must be backed up outside Git and restored before encrypted
+Secrets are reconciled on a replacement cluster.
 
 ## 4. Container Security
 
-- Scan images before publication.
+- Scan images with Trivy before publication and block HIGH and CRITICAL
+  findings.
 - Prefer trusted base images.
 - Pin image versions.
 - Avoid privileged containers unless explicitly justified.
-- Use non-root containers whenever possible.
+- Enforce non-root containers, disabled privilege escalation, dropped
+  capabilities, RuntimeDefault seccomp, digest-pinned images, and no host
+  namespaces for onboarded applications.
 
 ## 5. Kubernetes Security
 
@@ -45,8 +51,9 @@ Cloudflare API tokens, tunnel credentials, registry credentials, and certificate
 ## 6. Supply Chain Security
 
 - Validate source changes.
-- Scan dependencies and images.
-- Preserve image provenance.
+- Scan image operating-system and library packages before publication.
+- Publish SBOM and provenance attestations with application images.
+- Preserve immutable image digests from build through GitOps deployment.
 - Prefer immutable image references.
 - Restrict GitHub Actions permissions.
 

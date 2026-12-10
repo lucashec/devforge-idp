@@ -193,6 +193,14 @@ def generate_command(args):
             },
         },
     }
+    pod_spec = {
+        "containers": [container],
+        "securityContext": {"seccompProfile": {"type": "RuntimeDefault"}},
+    }
+    image_pull_secret_name = deployment.get("imagePullSecretName")
+    if image_pull_secret_name:
+        pod_spec["imagePullSecrets"] = [{"name": image_pull_secret_name}]
+
     deployment_manifest = {
         "apiVersion": "apps/v1",
         "kind": "Deployment",
@@ -203,10 +211,7 @@ def generate_command(args):
             "selector": {"matchLabels": {"app.kubernetes.io/name": name}},
             "template": {
                 "metadata": {"labels": {"app.kubernetes.io/name": name}},
-                "spec": {
-                    "containers": [container],
-                    "securityContext": {"seccompProfile": {"type": "RuntimeDefault"}},
-                },
+                "spec": pod_spec,
             },
         },
     }
@@ -273,6 +278,12 @@ def generate_command(args):
         write_yaml(workload_dir / "ingress.yaml", ingress)
         resources_list.append("ingress.yaml")
 
+    sealed_secret_files = sorted(
+        path.name
+        for path in workload_dir.glob("*.sealedsecret.yaml")
+        if path.is_file() and not path.is_symlink()
+    )
+    resources_list.extend(sealed_secret_files)
     write_yaml(workload_dir / "kustomization.yaml", {"apiVersion": "kustomize.config.k8s.io/v1beta1", "kind": "Kustomization", "resources": resources_list})
 
     application = {

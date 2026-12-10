@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: forge-security-policies
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Restricted project for Git-managed Kyverno ValidatingPolicies.
+  sourceRepos:
+    - https://github.com/lucashec/devforge-idp.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: kyverno
+  clusterResourceWhitelist:
+    - group: policies.kyverno.io
+      kind: ValidatingPolicy
+  namespaceResourceWhitelist: []

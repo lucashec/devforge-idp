@@ -113,6 +113,55 @@ class OnboardApplicationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "repository-relative POSIX path"):
                 load_contract(path, SCHEMA)
 
+    def test_includes_sealed_pull_secret_and_deployment_reference(self):
+        contract = valid_contract()
+        contract["spec"]["deployment"]["imagePullSecretName"] = "ghcr-pull"
+        with tempfile.TemporaryDirectory() as directory:
+            contract_path = self.write_contract(directory, contract)
+            gitops_root = Path(directory) / "gitops"
+            workload = gitops_root / "infrastructure/gitops/workloads/demo-app"
+            workload.mkdir(parents=True)
+            (workload / "ghcr-pull.sealedsecret.yaml").write_text(
+                "apiVersion: bitnami.com/v1alpha1\n"
+                "kind: SealedSecret\n"
+                "metadata:\n"
+                "  name: ghcr-pull\n",
+                encoding="utf-8",
+            )
+            args = SimpleNamespace(
+                contract=contract_path,
+                schema=SCHEMA,
+                gitops_root=gitops_root,
+                source_repository=SOURCE_REPOSITORY,
+                source_commit=SOURCE_COMMIT,
+                image="ghcr.io/acme/demo-app",
+                digest=IMAGE_DIGEST,
+                workflow_url="https://github.com/acme/demo-app/actions/runs/10",
+                gitops_repository="https://github.com/lucashec/devforge-idp.git",
+            )
+
+            generate_command(args)
+
+            deployment = yaml.safe_load(
+                (workload / "deployment.yaml").read_text(encoding="utf-8")
+            )
+            kustomization = yaml.safe_load(
+                (workload / "kustomization.yaml").read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                [{"name": "ghcr-pull"}],
+                deployment["spec"]["template"]["spec"]["imagePullSecrets"],
+            )
+            self.assertIn("ghcr-pull.sealedsecret.yaml", kustomization["resources"])
+
+    def test_rejects_contracts_that_allow_root_containers(self):
+        contract = valid_contract()
+        contract["spec"]["security"] = {"runAsNonRoot": False}
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.write_contract(directory, contract)
+            with self.assertRaisesRegex(ValueError, "True was expected"):
+                load_contract(path, SCHEMA)
+
 
 if __name__ == "__main__":
     unittest.main()

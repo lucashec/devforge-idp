@@ -1,0 +1,58 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: forge-app-pod-baseline
+spec:
+  validationActions:
+    - Deny
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - ""
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - pods
+  matchConditions:
+    - name: forge-application-namespace
+      expression: request.namespace.startsWith('forge-app-')
+  validations:
+    - expression: >-
+        object.spec.containers.all(container,
+          container.image.matches('^.+@sha256:[a-f0-9]{64}$'))
+      message: All application container images must be pinned by SHA-256 digest.
+    - expression: >-
+        object.spec.containers.all(container,
+          has(container.securityContext) &&
+          has(container.securityContext.runAsNonRoot) &&
+          container.securityContext.runAsNonRoot &&
+          has(container.securityContext.allowPrivilegeEscalation) &&
+          !container.securityContext.allowPrivilegeEscalation &&
+          has(container.securityContext.capabilities) &&
+          has(container.securityContext.capabilities.drop) &&
+          'ALL' in container.securityContext.capabilities.drop)
+      message: Application containers must run non-root, disable privilege escalation, and drop all capabilities.
+    - expression: >-
+        !has(object.spec.initContainers) ||
+        object.spec.initContainers.all(container,
+          container.image.matches('^.+@sha256:[a-f0-9]{64}$') &&
+          has(container.securityContext) &&
+          has(container.securityContext.runAsNonRoot) &&
+          container.securityContext.runAsNonRoot &&
+          has(container.securityContext.allowPrivilegeEscalation) &&
+          !container.securityContext.allowPrivilegeEscalation &&
+          has(container.securityContext.capabilities) &&
+          has(container.securityContext.capabilities.drop) &&
+          'ALL' in container.securityContext.capabilities.drop)
+      message: Application init containers must meet the digest and container security baseline.
+    - expression: >-
+        has(object.spec.securityContext) &&
+        has(object.spec.securityContext.seccompProfile) &&
+        object.spec.securityContext.seccompProfile.type == 'RuntimeDefault' &&
+        (!has(object.spec.hostNetwork) || !object.spec.hostNetwork) &&
+        (!has(object.spec.hostPID) || !object.spec.hostPID) &&
+        (!has(object.spec.hostIPC) || !object.spec.hostIPC)
+      message: Application pods must use RuntimeDefault seccomp and cannot share host namespaces.

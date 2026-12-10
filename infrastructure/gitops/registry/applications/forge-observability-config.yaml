@@ -6,7 +6,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "0"
 spec:
-  project: forge-observability
+  project: forge-observability-config
   source:
     repoURL: https://github.com/lucashec/devforge-idp.git
     targetRevision: main

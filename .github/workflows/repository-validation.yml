@@ -76,5 +76,8 @@ jobs:
       - name: Validate Phase 6 observability
         run: python scripts/validate_phase6.py
 
+      - name: Validate Phase 7 security and governance
+        run: python scripts/validate_phase7.py
+
       - name: Complete validation
         run: echo "Repository validation passed."

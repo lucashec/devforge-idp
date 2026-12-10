@@ -28,19 +28,22 @@ Application deployment follows this workflow:
 1. Developer pushes source changes.
 2. GitHub Actions validates the source and app.yaml contract.
 3. Container image is built.
-4. Container image is scanned.
+4. Container image is scanned with Trivy before publication.
 5. Image is published to GHCR.
-6. GitOps configuration is updated.
-7. ArgoCD detects the desired state.
-8. Kubernetes deploys the application.
-9. Traefik routes application traffic.
-10. Observability components collect telemetry.
+6. SBOM and provenance attestations are attached to the published image.
+7. GitOps configuration is updated.
+8. ArgoCD detects the desired state.
+9. Kubernetes deploys the application.
+10. Traefik routes application traffic.
+11. Observability components collect telemetry.
 
 ## 5. Configuration Management
 
 Environment-specific configuration must be separated from reusable application and platform definitions.
 
 Secrets must be injected through approved secret management mechanisms.
+GitOps-managed credentials use encrypted SealedSecrets; plaintext Kubernetes
+Secret manifests and sealing private keys must never be committed.
 
 ## 6. Rollback
 

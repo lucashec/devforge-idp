@@ -119,10 +119,13 @@ Acceptance criteria:
 The platform must incorporate security controls throughout the delivery lifecycle.
 
 Acceptance criteria:
-- Container images must be scanned.
+- Container images must be scanned before publication and must include
+  traceable SBOM and provenance attestations.
 - Kubernetes access must follow RBAC.
-- Secrets must not be committed to Git.
-- Policies must validate Kubernetes resources.
+- Plaintext Secrets and sealing keys must not be committed to Git; encrypted
+  SealedSecrets may be committed for GitOps delivery.
+- Encrypted SealedSecrets must provide GitOps-managed secret delivery.
+- Admission policies must validate Kubernetes resources.
 - Administrative applications must require authentication.
 - Deployment artifacts must be traceable.
 
@@ -188,11 +191,11 @@ Every requirement must be linked to:
 | FR-008 | [Architecture Overview](../architecture/overview.md), [Deployment Model](../architecture/deployment-model.md), [Pull Request Policy](../domains/gitops/pull-request-policy.md), [Phase 4 Specification](../phases/phase-4-cicd-gitops.md) | [Roadmap Phase 4](roadmap.md#phase-4--cicd-and-gitops) | Phase 4 validator and Argo CD bootstrap health check | Argo CD project enforces repository, namespace, and resource boundaries |
 | FR-009 | [Application Contract](../contracts/application.schema.json), [Phase 5 Specification](../phases/phase-5-automated-onboarding.md), [Deployment Model](../architecture/deployment-model.md) | [Roadmap Phase 5](roadmap.md#phase-5--automated-application-onboarding) | Phase 5 validator and focused contract/generator tests | Contract validation and deterministic, review-gated GitOps generation; provider DNS reconciliation remains pending |
 | FR-010 | [Architecture Overview](../architecture/overview.md), [Security Model](../architecture/security-model.md), [Phase 6 Specification](../phases/phase-6-observability.md) | [Roadmap Phase 6](roadmap.md#phase-6--observability) | Phase 6 validator and live K3d acceptance | Metrics, logs, and traces are queryable; dashboards and alert rules are active |
-| FR-011 | [Security Model](../architecture/security-model.md), [Deployment Model](../architecture/deployment-model.md) | [Roadmap Phase 7](roadmap.md#phase-7--security-and-governance) | Repository validation workflow | Security principles and delivery controls reviewed |
+| FR-011 | [Security Model](../architecture/security-model.md), [Deployment Model](../architecture/deployment-model.md), [Phase 7 Specification](../phases/phase-7-security-governance.md) | [Roadmap Phase 7](roadmap.md#phase-7--security-and-governance) | Phase 7 validator and repository validation workflow | Trivy gate, Sealed Secrets recovery, Kyverno admission policy, least-privilege RBAC, and image provenance verified |
 | NFR-001 | [Deployment Model](../architecture/deployment-model.md) | [Roadmap Phases 2-8](roadmap.md) | Repository validation workflow | Automation and rollback models documented |
 | NFR-002 | [Architecture Overview](../architecture/overview.md) | [Roadmap Phases 2-8](roadmap.md) | Repository structure validation | Logical planes and ownership boundaries documented |
 | NFR-003 | [Project Constitution](../constitution.md), [Architecture Overview](../architecture/overview.md) | [Roadmap Phases 2-8](roadmap.md) | Markdown and JSON repository validation | Reusable and documented specification structure present |
-| NFR-004 | [Security Model](../architecture/security-model.md), [Network Topology](../architecture/network-topology.md) | [Roadmap Phase 7](roadmap.md#phase-7--security-and-governance) | Repository validation workflow | Least-privilege and secret-handling rules documented |
+| NFR-004 | [Security Model](../architecture/security-model.md), [Network Topology](../architecture/network-topology.md), [Phase 7 Specification](../phases/phase-7-security-governance.md) | [Roadmap Phase 7](roadmap.md#phase-7--security-and-governance) | Phase 7 validator and repository validation workflow | Least-privilege, admission policy, and secret-handling controls validated |
 | NFR-005 | [Architecture Overview](../architecture/overview.md), [Phase 6 Specification](../phases/phase-6-observability.md) | [Roadmap Phase 6](roadmap.md#phase-6--observability) | Phase 6 validator and live K3d acceptance | Internal-only observability services, bounded retention, and externalized credentials |
 | NFR-006 | [Application Contract](../contracts/application.schema.json) | [Roadmap Phase 5](roadmap.md#phase-5--automated-application-onboarding) | JSON Schema parsing and required contract fields validation | Contract is language-neutral and declarative |
 | NFR-007 | [Deployment Model](../architecture/deployment-model.md), [Pull Request Policy](../domains/gitops/pull-request-policy.md) | [Roadmap Phases 2-5](roadmap.md) | Repository validation workflow | Idempotent ownership and reconciliation model documented |

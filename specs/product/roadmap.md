@@ -96,6 +96,8 @@
 
 ## Phase 7 — Security and Governance
 
+**Status:** In Progress
+
 ### Deliverables
 
 - Secrets management.

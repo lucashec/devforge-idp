@@ -61,6 +61,8 @@ for required in (
     '"kind": "Service"',
     '"kind": "Ingress"',
     '"kind": "Application"',
+    '"imagePullSecrets"',
+    "*.sealedsecret.yaml",
     "DIGEST_PATTERN",
     "infrastructure/gitops/dns",
 ):
@@ -77,5 +79,9 @@ project = (
 require("namespace: forge-app-*" in project, "AppProject must restrict application namespaces")
 require("kind: Namespace" in project, "AppProject must permit generated namespaces")
 require("kind: Secret" not in project, "AppProject must not manage Kubernetes Secrets")
+require(
+    "group: bitnami.com\n      kind: SealedSecret" in project,
+    "AppProject must allow encrypted SealedSecrets",
+)
 
 print("Repository Phase 5 validation OK")

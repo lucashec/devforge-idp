@@ -33,9 +33,12 @@ require("workflow_call:" in workflow, "application CI must be reusable")
 require("contents: read" in workflow, "workflow must have read-only contents permission")
 require("packages: write" in workflow, "image publish job must have GHCR permission")
 require("if: github.event_name != 'pull_request'" in workflow, "pull requests must not publish")
-require("needs: validate" in workflow, "publication must depend on input validation")
+require(
+    "needs: [validate, scan]" in workflow,
+    "publication must depend on input validation and image scanning",
+)
 require("sha-${{ github.sha }}" in workflow, "published image must use a source SHA tag")
-require("digest: ${{ steps.build.outputs.digest }}" in workflow, "published digest output is missing")
+require("digest: ${{ steps.push.outputs.digest }}" in workflow, "published digest output is missing")
 require(
     "value: ${{ jobs.publish.outputs.image }}" in workflow,
     "reusable workflow image output is missing",

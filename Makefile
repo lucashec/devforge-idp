@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help tree validate validate-phase2 validate-phase3 validate-phase4 validate-phase5 validate-phase6
+.PHONY: help tree validate validate-phase2 validate-phase3 validate-phase4 validate-phase5 validate-phase6 validate-phase7
 
 help:
 	@echo "Forge IDP - Available commands"
@@ -12,6 +12,7 @@ help:
 	@echo "  make validate-phase4  Validate the Phase 4 CI/CD and GitOps files"
 	@echo "  make validate-phase5  Validate the Phase 5 application onboarding files"
 	@echo "  make validate-phase6  Validate the Phase 6 observability files"
+	@echo "  make validate-phase7  Validate the Phase 7 security and governance files"
 
 tree:
 	tree -a -I '.git|.terraform|node_modules|.venv'
@@ -47,3 +48,6 @@ validate-phase5:
 
 validate-phase6:
 	@python scripts/validate_phase6.py
+
+validate-phase7:
+	@python scripts/validate_phase7.py

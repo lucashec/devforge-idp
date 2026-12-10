@@ -84,6 +84,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+      attestations: write
+      id-token: write
     uses: lucashec/devforge-idp/.github/workflows/application-ci.yml@main
     with:
       application_name: ${{ needs.validate.outputs.application_name }}

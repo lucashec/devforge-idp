@@ -14,40 +14,11 @@ Argo CD installs pinned Helm releases for:
 The stack is scoped to the `observability` namespace. Services are internal;
 the setup does not create public DNS records or ingress routes.
 
-## Provision the Grafana administrator Secret
+## Grafana administrator Secret
 
-Create the namespace and secret out of band before Argo CD reconciles the
-Grafana release. The secret must contain `admin-user` and `admin-password`
-keys. Do not commit the secret or its values to Git.
-
-Bash (Linux/macOS/WSL):
-
-```bash
-kubectl create namespace observability --dry-run=client -o yaml | kubectl apply -f -
-read -r -s -p "Grafana admin password: " GRAFANA_PASSWORD
-printf '\n'
-kubectl -n observability create secret generic grafana-admin \
-  --from-literal=admin-user=admin \
-  --from-literal=admin-password="$GRAFANA_PASSWORD" \
-  --dry-run=client -o yaml | kubectl apply -f -
-unset GRAFANA_PASSWORD
-```
-
-PowerShell:
-
-```powershell
-kubectl create namespace observability --dry-run=client -o yaml | kubectl apply -f -
-$grafanaPassword = Read-Host "Grafana admin password" -AsSecureString
-$plainPassword = [System.Net.NetworkCredential]::new("", $grafanaPassword).Password
-kubectl -n observability create secret generic grafana-admin `
-  --from-literal=admin-user=admin `
-  --from-literal=admin-password=$plainPassword `
-  --dry-run=client -o yaml | kubectl apply -f -
-Remove-Variable plainPassword, grafanaPassword
-```
-
-The secret is a temporary out-of-band bootstrap dependency until Phase 7
-provides managed secret delivery.
+Grafana reads the `forge-grafana-admin` Secret in the `observability`
+namespace. Provision it as an encrypted SealedSecret by following the
+[Phase 7 runbook](phase-7.md). Never commit its plaintext values.
 
 ## Access Grafana
 
@@ -57,9 +28,9 @@ After Argo CD reports the observability Applications as Synced and Healthy:
 kubectl -n observability port-forward svc/forge-prometheus-grafana 3000:80
 ```
 
-Open `http://localhost:3000` and authenticate with the credentials used for
-the `grafana-admin` Secret. Prometheus, Alertmanager, Loki, and Tempo have no
-public endpoints.
+Open `http://localhost:3000` and authenticate with the credentials sealed into
+`forge-grafana-admin`. Prometheus, Alertmanager, Loki, and Tempo have no public
+endpoints.
 
 ## Send application telemetry
 
