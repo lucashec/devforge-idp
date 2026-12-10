@@ -69,6 +69,7 @@ Phase 2 — Infrastructure Foundation is complete.
 Phase 3 — Kubernetes Platform is complete.
 Phase 4 — CI/CD and GitOps is complete.
 Phase 5 — Automated Application Onboarding is in progress.
+Phase 6 — Observability is in progress.
 
 ## License
 

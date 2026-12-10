@@ -1,0 +1,102 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: forge-observability-collector
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: forge-observability
+  source:
+    repoURL: https://open-telemetry.github.io/opentelemetry-helm-charts
+    chart: opentelemetry-collector
+    targetRevision: 0.184.3
+    helm:
+      releaseName: forge-otel
+      values: |
+        mode: deployment
+        image:
+          repository: otel/opentelemetry-collector-contrib
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 512Mi
+        ports:
+          jaeger-compact:
+            enabled: false
+          jaeger-grpc:
+            enabled: false
+          jaeger-thrift:
+            enabled: false
+          metrics:
+            enabled: true
+          otlp:
+            enabled: true
+          otlp-http:
+            enabled: true
+          zipkin:
+            enabled: false
+        config:
+          exporters:
+            otlp/tempo:
+              endpoint: tempo.observability.svc.cluster.local:4317
+              tls:
+                insecure: true
+            otlphttp/loki:
+              endpoint: http://loki-gateway.observability.svc.cluster.local/otlp
+            prometheusremotewrite:
+              endpoint: http://prometheus-operated.observability.svc.cluster.local:9090/api/v1/write
+          processors:
+            batch: {}
+            memory_limiter:
+              check_interval: 5s
+              limit_percentage: 80
+              spike_limit_percentage: 25
+          receivers:
+            otlp:
+              protocols:
+                grpc:
+                  endpoint: 0.0.0.0:4317
+                http:
+                  endpoint: 0.0.0.0:4318
+          service:
+            pipelines:
+              logs:
+                exporters:
+                  - otlphttp/loki
+                processors:
+                  - memory_limiter
+                  - batch
+                receivers:
+                  - otlp
+              metrics:
+                exporters:
+                  - prometheusremotewrite
+                processors:
+                  - memory_limiter
+                  - batch
+                receivers:
+                  - otlp
+              traces:
+                exporters:
+                  - otlp/tempo
+                processors:
+                  - memory_limiter
+                  - batch
+                receivers:
+                  - otlp
+        serviceMonitor:
+          enabled: true
+          extraLabels:
+            release: forge-prometheus
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: observability
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

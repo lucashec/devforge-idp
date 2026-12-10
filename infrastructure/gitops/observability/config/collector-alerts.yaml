@@ -1,0 +1,35 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: forge-collector-alerts
+  namespace: observability
+  labels:
+    release: forge-prometheus
+spec:
+  groups:
+    - name: forge.observability.collector
+      rules:
+        - alert: ForgeCollectorSpanExportFailures
+          expr: sum(increase(otelcol_exporter_send_failed_spans[10m])) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: OpenTelemetry Collector cannot export spans
+            description: The Collector has reported failed span exports in the last ten minutes.
+        - alert: ForgeCollectorLogExportFailures
+          expr: sum(increase(otelcol_exporter_send_failed_log_records[10m])) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: OpenTelemetry Collector cannot export logs
+            description: The Collector has reported failed log exports in the last ten minutes.
+        - alert: ForgeCollectorMetricExportFailures
+          expr: sum(increase(otelcol_exporter_send_failed_metric_points[10m])) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: OpenTelemetry Collector cannot export metrics
+            description: The Collector has reported failed metric exports in the last ten minutes.

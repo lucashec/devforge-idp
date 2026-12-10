@@ -82,6 +82,8 @@
 
 ## Phase 6 — Observability
 
+**Status:** In Progress
+
 ### Deliverables
 
 - OpenTelemetry.

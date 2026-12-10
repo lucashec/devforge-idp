@@ -21,3 +21,8 @@ name-specific workload path.
 Do not commit Kubernetes Secrets or credentials. Application state should be
 proposed through reviewed Git changes and reconciled by Argo CD after merge.
 
+The `forge-observability` project and its child Applications manage the Phase 6
+metrics, logs, traces, and dashboard stack in the dedicated `observability`
+namespace. See [the Phase 6 runbook](../../docs/phase-6.md) for credential
+bootstrap, local access, and application OTLP configuration.
+

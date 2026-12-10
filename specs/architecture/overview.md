@@ -74,6 +74,12 @@ Responsibilities:
 - Scan artifacts.
 - Enforce deployment policies.
 
+The Phase 6 observability stack is managed by Argo CD. OpenTelemetry Collector
+accepts application OTLP telemetry and routes metrics to Prometheus, logs to
+Loki, and traces to Tempo. Grafana provides the query and dashboard interface;
+Prometheus evaluates alert rules and Alertmanager presents firing alerts.
+Observability endpoints remain internal to the cluster.
+
 ## 3. Application Delivery Flow
 
 Developer
