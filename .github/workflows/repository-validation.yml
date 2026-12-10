@@ -61,5 +61,8 @@ jobs:
       - name: Validate Phase 3 Kubernetes platform
         run: python scripts/validate_phase3.py
 
+      - name: Validate Phase 4 CI/CD and GitOps
+        run: python scripts/validate_phase4.py
+
       - name: Complete validation
         run: echo "Repository validation passed."

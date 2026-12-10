@@ -67,6 +67,7 @@ See [Project Constitution](specs/constitution.md).
 Phase 1 — Specification and Architecture is complete.
 Phase 2 — Infrastructure Foundation implementation is in progress.
 Phase 3 — Kubernetes Platform implementation is in progress.
+Phase 4 — CI/CD and GitOps implementation is in progress.
 
 ## License
 

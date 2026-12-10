@@ -1,0 +1,20 @@
+name: Application CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  container:
+    uses: lucashec/devforge-idp/.github/workflows/application-ci.yml@main
+    with:
+      application_name: replace-with-app-name
+      dockerfile: Dockerfile
+      build_context: .
+
