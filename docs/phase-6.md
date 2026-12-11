@@ -13,6 +13,10 @@ Argo CD installs pinned Helm releases for:
 
 The stack is scoped to the `observability` namespace. Services are internal;
 the setup does not create public DNS records or ingress routes.
+The kube-prometheus-stack control-plane Services for CoreDNS, etcd, the
+controller manager, scheduler, and kube-proxy are disabled because the chart
+places them in `kube-system`, outside the observability project's allowed
+destination. Metrics from those components are therefore not collected.
 
 ## Grafana administrator Secret
 

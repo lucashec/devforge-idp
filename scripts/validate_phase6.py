@@ -95,6 +95,17 @@ for filename, expected in expected_apps.items():
     )
     helm_values = yaml.safe_load(source["helm"]["values"])
     if filename == "forge-observability-prometheus.yaml":
+        for component in (
+            "coreDns",
+            "kubeControllerManager",
+            "kubeEtcd",
+            "kubeProxy",
+            "kubeScheduler",
+        ):
+            require(
+                helm_values[component]["enabled"] is False,
+                f"{component} must be disabled to keep chart resources in observability",
+            )
         require(
             helm_values["grafana"]["admin"]["existingSecret"] == "forge-grafana-admin",
             "Grafana credentials must come from the Sealed Secrets-managed Secret",
