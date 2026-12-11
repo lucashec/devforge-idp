@@ -33,6 +33,7 @@ kubectl wait --for=jsonpath='{.status.sync.status}'=Synced applications.argoproj
   --namespace argocd \
   --timeout=300s
 kubectl get appproject forge-apps --namespace argocd
-kubectl wait --for=condition=Ready pods --all --namespace argocd --timeout=300s
+# Helm --wait checks the workloads; waiting on every Pod also includes completed hook Pods.
+kubectl get pods --namespace argocd --output wide
 
 echo "Argo CD installed and GitOps root application synchronized."

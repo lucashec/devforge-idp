@@ -56,6 +56,6 @@ Invoke-Native "kubectl" @(
     "--timeout=300s"
 )
 Invoke-Native "kubectl" @("get", "appproject", "forge-apps", "--namespace", "argocd")
-Invoke-Native "kubectl" @("wait", "--for=condition=Ready", "pods", "--all", "--namespace", "argocd", "--timeout=300s")
+Invoke-Native "kubectl" @("get", "pods", "--namespace", "argocd", "--output", "wide")
 
 Write-Output "Argo CD installed and GitOps root application synchronized."
