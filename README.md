@@ -70,6 +70,8 @@ Phase 3 — Kubernetes Platform is complete.
 Phase 4 — CI/CD and GitOps is complete.
 Phase 5 — Automated Application Onboarding is in progress.
 Phase 6 — Observability is in progress.
+Phase 7 — Security and Governance is in progress.
+Phase 8 — End-to-End Validation is in progress.
 
 ## License
 

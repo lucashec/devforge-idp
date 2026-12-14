@@ -79,5 +79,8 @@ jobs:
       - name: Validate Phase 7 security and governance
         run: python scripts/validate_phase7.py
 
+      - name: Validate Phase 8 end-to-end test setup
+        run: python scripts/validate_phase8.py
+
       - name: Complete validation
         run: echo "Repository validation passed."
